@@ -1,0 +1,120 @@
+server:
+  port: 8081
+
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/BTL_WWW
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:your_password}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    defer-datasource-initialization: true
+    show-sql: true
+    properties:
+      hibernate.dialect: org.hibernate.dialect.MySQL8Dialect
+
+  sql:
+    init:
+      mode: never
+      data-locations: classpath:data-complete.sql
+
+  cache:
+    type: redis
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    listener:
+      simple:
+        auto-startup: false
+        retry:
+          enabled: true
+          max-attempts: 3
+
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID:your_google_client_id}
+            client-secret: ${GOOGLE_CLIENT_SECRET:your_google_client_secret}
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+            scope:
+              - openid
+              - profile
+              - email
+
+        provider:
+          google:
+            issuer-uri: https://accounts.google.com
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME:your_email@gmail.com}
+    password: ${MAIL_PASSWORD:your_app_password}
+
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
+    default-encoding: UTF-8
+
+security:
+  oauth2:
+    resourceserver:
+      jwt:
+        issuer-uri: http://localhost:8080/realms/demo
+
+    client:
+      enabled: true
+
+  jwt:
+    enabled: true
+    secret: ${JWT_SECRET:your_jwt_secret}
+    expiration-seconds: 2592000
+
+jwt:
+  secret-key: ${JWT_SECRET:your_jwt_secret}
+  valid-duration: 30
+  refreshable-duration: 30
+
+openapi:
+  service:
+    api-docs: api-service
+    serverUrl: http://localhost:8081
+    serverName: Server Dev
+    description: API documents for Shop Online
+    title: API Document
+    version: v1.0.0
+
+bucket4j:
+  enabled: true
+
+  filters:
+    - cache-name: bucket4j-rate-limits
+      url: /api/.*
+      rate-limits:
+        - bandwidths:
+            - capacity: 100
+              time: 1
+              unit: minutes
+          expression: "getRemoteAddr()"
+
+rabbitmq:
+  exchange: toxic-detect-exchange-sql
+  queue: toxic-detect-queue-sql
+  routing-key: result-detect-queue-sql
